@@ -20,7 +20,7 @@ export function LegalDoc({ kind }: { kind: "privacy" | "terms" }) {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-border bg-bg/90 backdrop-blur-sm">
+      <header className="sticky top-0 z-50 border-b border-border bg-bg">
         <div className="mx-auto flex h-[60px] max-w-[1360px] items-center justify-between gap-6 px-5 sm:px-10">
           <a href="/" className="text-[1.0625rem] whitespace-nowrap">
             {profile.name}

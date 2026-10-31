@@ -6,6 +6,7 @@ import { ArrowUpRight, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import {
   AnimatePresence,
   motion,
+  useInView,
   useReducedMotion,
   useScroll,
   useTransform,
@@ -40,6 +41,8 @@ export function Hero() {
   const { t, lang } = useLang();
   const reduce = useReducedMotion();
   const section = useRef<HTMLElement>(null);
+  // Off screen, the cycle would keep re-rendering and decoding sheets nobody sees.
+  const inView = useInView(section);
 
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -53,13 +56,13 @@ export function Hero() {
   // and the swap always start from the same moment, including after a hover
   // has moved the index by hand.
   useEffect(() => {
-    if (reduce || paused || projects.length < 2) return;
+    if (reduce || paused || !inView || projects.length < 2) return;
     const id = window.setTimeout(
       () => setIndex((i) => (i + 1) % projects.length),
       CYCLE_MS,
     );
     return () => window.clearTimeout(id);
-  }, [reduce, paused, index, projects.length]);
+  }, [reduce, paused, inView, index, projects.length]);
 
   const { scrollYProgress } = useScroll({
     target: section,
@@ -107,42 +110,30 @@ export function Hero() {
                     key={i}
                     className="block overflow-hidden pb-[0.2em] [margin-bottom:-0.2em]"
                   >
-                    <motion.span
-                      className="relative block"
-                      initial={reduce ? false : { y: "112%" }}
-                      animate={{ y: "0%" }}
-                      transition={{ duration: 1, delay: 0.06 + i * 0.1, ease: EASE }}
+                    <span
+                      className="enter-rise relative block"
+                      style={{ "--d": `${0.06 + i * 0.1}s` } as React.CSSProperties}
                     >
                       {/* The second ink plate, out of register. It offsets up
                           and to the left on purpose: down and to the right is
                           where a drop shadow goes, and this is not one. */}
-                      <motion.span
+                      <span
                         aria-hidden
-                        className="absolute inset-0 text-accent"
-                        initial={
-                          reduce ? false : { x: -13, y: -10, opacity: 0.55 }
-                        }
-                        animate={{ x: -2, y: -1.5, opacity: 0.1 }}
-                        transition={{
-                          duration: 1.5,
-                          delay: 0.5 + i * 0.1,
-                          ease: EASE,
-                        }}
+                        className="enter-plate absolute inset-0 text-accent"
+                        style={{ "--d": `${0.5 + i * 0.1}s` } as React.CSSProperties}
                       >
                         {words}
-                      </motion.span>
+                      </span>
                       <span className="relative">{words}</span>
-                    </motion.span>
+                    </span>
                   </span>
                 );
               })}
             </h1>
 
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.44, ease: EASE }}
-              className="mt-10 grid gap-x-10 gap-y-5 border-t border-border pt-6 sm:grid-cols-[auto_1fr]"
+            <div
+              style={{ "--d": "0.44s" } as React.CSSProperties}
+              className="enter-fade mt-10 grid gap-x-10 gap-y-5 border-t border-border pt-6 sm:grid-cols-[auto_1fr]"
             >
               <p className="folio-caps whitespace-nowrap text-faint">
                 {t.role}
@@ -152,13 +143,11 @@ export function Hero() {
               <p className="measure-tight text-[1.0625rem] leading-[1.7]">
                 {t.subheadline}
               </p>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.54, ease: EASE }}
-              className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4"
+            <div
+              style={{ "--d": "0.54s" } as React.CSSProperties}
+              className="enter-fade mt-10 flex flex-wrap items-center gap-x-8 gap-y-4"
             >
               <a
                 href="#proyek"
@@ -179,14 +168,12 @@ export function Hero() {
               >
                 {t.contactMe}
               </a>
-            </motion.div>
+            </div>
           </motion.div>
 
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.36, ease: EASE }}
-            className="lg:col-span-5"
+          <div
+            style={{ "--d": "0.36s", "--from": "24px" } as React.CSSProperties}
+            className="enter-fade lg:col-span-5"
           >
             <motion.div
               style={reduce ? undefined : { y: indexY }}
@@ -198,7 +185,9 @@ export function Hero() {
               {/* Preview. Each new sheet wipes up from the bottom edge over the
                   last one, which stays put underneath until it is covered. */}
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-surface border border-border-strong bg-surface-raised">
-                <AnimatePresence initial={!reduce}>
+                {/* The first sheet is there on first paint: it is the LCP
+                    image, and a wipe would hold it back until hydration. */}
+                <AnimatePresence initial={false}>
                   <motion.a
                     key={active.slug}
                     href={active.live}
@@ -301,7 +290,7 @@ export function Hero() {
                 })}
               </ul>
             </motion.div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

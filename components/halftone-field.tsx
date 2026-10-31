@@ -22,6 +22,8 @@ import { useReducedMotion } from "motion/react";
  *   - Under prefers-reduced-motion it paints exactly one static frame.
  *   - fillRect, not arc. Square dots are letterpress anyway, and rects skip
  *     the path machinery entirely.
+ *   - One fillStyle per frame. Per-dot alpha goes through globalAlpha, a
+ *     number, instead of building and parsing ~4k rgba() strings a frame.
  */
 export function HalftoneField({ className = "" }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -72,6 +74,7 @@ export function HalftoneField({ className = "" }: { className?: string }) {
       const wave = time / 2600;
       const cols = Math.ceil(width / GRID);
       const rows = Math.ceil(height / GRID);
+      ctx!.fillStyle = `rgb(${ink})`;
 
       for (let col = 0; col <= cols; col++) {
         const x = col * GRID;
@@ -96,7 +99,7 @@ export function HalftoneField({ className = "" }: { className?: string }) {
           const size = MAX_DOT * ramp * (0.34 + breathe * 0.3 + pull * pull * 0.9);
           if (size < 0.35) continue;
 
-          ctx!.fillStyle = `rgba(${ink}, ${0.06 + ramp * 0.1 + pull * 0.24})`;
+          ctx!.globalAlpha = 0.06 + ramp * 0.1 + pull * 0.24;
           ctx!.fillRect(x - size / 2, y - size / 2, size, size);
         }
       }
