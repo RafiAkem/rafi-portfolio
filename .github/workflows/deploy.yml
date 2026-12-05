@@ -52,36 +52,38 @@ jobs:
       - name: Kirim ke VPS
         env:
           VPS_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ vars.VPS_HOST || '43.157.203.182' }}
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$VPS_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          # The key is pinned on the box to /usr/local/bin/porto-ci: it can only
+          # rsync (write-only, via rrsync) into ~/rafi-portfolio or run "restart".
+          # No shell, so the destination path is relative to the app directory.
           # rsync TIDAK mewarisi `ssh -i`; harus lewat -e.
           # --exclude='.env*' melindungi .env.local milik VPS dari --delete.
           rsync -az --delete --exclude='.env*' \
             -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-            .next/standalone/ ubuntu@43.156.98.81:/home/ubuntu/rafi-portfolio/
+            .next/standalone/ "ubuntu@${VPS_HOST}:"
 
       - name: Restart dan verifikasi
         env:
           VPS_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ vars.VPS_HOST || '43.157.203.182' }}
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$VPS_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
-          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes ubuntu@43.156.98.81 \
-            'export PM2_HOME=/home/ubuntu/.pm2; pm2 restart rafi-portfolio >/dev/null 2>&1; sleep 6; pm2 list --no-color | grep rafi-portfolio'
-          # `pm2 restart` alone does NOT load .env.local: without the file sourced and
-          # --update-env, GITHUB_TOKEN is missing at runtime and the activity section
-          # silently falls back to the committed snapshot.
-          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes ubuntu@43.156.98.81 \
-            'set -e; cd /home/ubuntu/rafi-portfolio; set -a; . ./.env.local; set +a; export PM2_HOME=/home/ubuntu/.pm2; pm2 restart rafi-portfolio --update-env >/dev/null 2>&1; pm2 save >/dev/null 2>&1; sleep 6; pm2 list --no-color | grep rafi-portfolio'
-          # Fail loudly instead of serving a stale snapshot: the token must be in the
-          # running process, not merely in the file on disk.
-          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes ubuntu@43.156.98.81 \
-            'export PM2_HOME=/home/ubuntu/.pm2; P=$(pm2 pid rafi-portfolio); tr "\0" "\n" < /proc/$P/environ | grep -q "^GITHUB_TOKEN=" && echo "runtime env: GITHUB_TOKEN ada" || { echo "runtime env: GITHUB_TOKEN HILANG"; exit 1; }'
-          # Job hijau bukan bukti deploy berhasil — pastikan dari respons live.
-          echo "build id di box: $(ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes ubuntu@43.156.98.81 'cat /home/ubuntu/rafi-portfolio/.next/BUILD_ID')"
-          code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 https://rafiakem.tech/)
+          # "restart" sources .env.local, restarts pm2 with --update-env, and fails
+          # if GITHUB_TOKEN is missing from the running process or the app is not 200.
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new \
+            "ubuntu@${VPS_HOST}" restart
+          # Job hijau bukan bukti deploy berhasil: the live site must serve this build.
+          sleep 3
+          code=$(curl -s -o /tmp/live.html -w '%{http_code}' -m 20 https://rafiakem.tech/)
           echo "HTTP live: $code"
           [ "$code" = "200" ] || { echo "situs live tidak 200"; exit 1; }
+          want=$(cat .next/BUILD_ID)
+          grep -q "$want" /tmp/live.html \
+            && echo "live build id: $want" \
+            || { echo "situs live tidak menyajikan build $want (DNS menunjuk box lain?)"; exit 1; }
