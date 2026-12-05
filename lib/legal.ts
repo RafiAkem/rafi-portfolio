@@ -58,7 +58,7 @@ const en: LegalCopy = {
       {
         heading: "The chat assistant on this site",
         paragraphs: [
-          "The portfolio includes a chat assistant that answers questions about my work from a knowledge base. Messages you send to it are processed by MangRAG, a product I run, hosted on Vercel. Your messages are used to produce an answer and to keep the conversation going for that session.",
+          "The portfolio includes a chat assistant that answers questions about my work from a knowledge base. Messages you send to it are processed by MangRAG, a product I run on Vercel and on my own server in Jakarta, and sent to a language model through NusaGate, my own AI gateway. Your messages are used to produce an answer and to keep the conversation going for that session.",
           "Treat that conversation like any other online chat. Do not send passwords, financial details, identity documents, or anything you would not want stored on a third party server.",
         ],
       },
@@ -248,7 +248,7 @@ const id: LegalCopy = {
       {
         heading: "Asisten chat di situs ini",
         paragraphs: [
-          "Portofolio ini memuat asisten chat yang menjawab pertanyaan tentang pekerjaan saya dari sebuah basis pengetahuan. Pesan yang Anda kirim ke asisten itu diproses oleh MangRAG, produk yang saya kelola, dan dijalankan di Vercel. Pesan itu dipakai untuk menyusun jawaban dan melanjutkan percakapan pada sesi tersebut.",
+          "Portofolio ini memuat asisten chat yang menjawab pertanyaan tentang pekerjaan saya dari sebuah basis pengetahuan. Pesan yang Anda kirim ke asisten itu diproses oleh MangRAG, produk yang saya kelola, yang berjalan di Vercel dan di server saya sendiri di Jakarta, lalu dikirim ke model bahasa lewat NusaGate, gateway AI milik saya. Pesan itu dipakai untuk menyusun jawaban dan melanjutkan percakapan pada sesi tersebut.",
           "Perlakukan percakapan itu seperti chat online pada umumnya. Jangan kirim kata sandi, data keuangan, dokumen identitas, atau apa pun yang tidak ingin Anda simpan di server pihak ketiga.",
         ],
       },

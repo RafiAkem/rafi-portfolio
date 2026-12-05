@@ -195,11 +195,11 @@ export const en = {
       title: "MangRAG",
       kind: "RAG SaaS",
       summary:
-        "A SaaS that puts an answer bot on a business's own site, trained on its own documents: upload a catalogue or FAQ, paste one line of code, and every reply cites its source. Bots wear the client's own colours and greeting, run only on domains the owner allows, and start answering in the first second. Sold on monthly plans from IDR 75k to IDR 999k.",
-      tags: ["Next.js", "Supabase", "Gemini", "RAG"],
+        "An answer bot for a business's own site that replies only from its own documents. On my 36-question test set: 26/26 answerable questions correct, citation precision up from 0.20 to 0.96, median latency down from 12.7 s to 5.7 s. Behind it is a Python pipeline on my own server: the model pulls exact quotes first, then code, not the model, checks every quote and number against the source.",
+      tags: ["Next.js", "Python", "pgvector", "RAG eval"],
       year: "2026",
       image: mangragShot,
-      imageAlt: "MangRAG landing page with an illustrated hero and the demo chatbot answering from a sample store",
+      imageAlt: "MangRAG landing page with a serif headline and the live demo chatbot of a sample store",
       live: "https://mangrag.vercel.app",
     },
     {
@@ -405,11 +405,11 @@ export const id: typeof en = {
       title: "MangRAG",
       kind: "RAG SaaS",
       summary:
-        "SaaS yang memasang bot penjawab di website bisnis, dijawab dari dokumennya sendiri: unggah katalog atau FAQ, tempel satu baris kode, dan setiap jawaban menyebut sumbernya. Bot memakai warna dan sapaan milik klien, hanya hidup di domain yang diizinkan pemiliknya, dan mulai menjawab sejak detik pertama. Dijual dengan paket bulanan Rp75rb sampai Rp999rb.",
-      tags: ["Next.js", "Supabase", "Gemini", "RAG"],
+        "Bot penjawab untuk website bisnis yang hanya menjawab dari dokumennya sendiri. Di 36 pertanyaan uji buatan saya: 26/26 terjawab benar, presisi sitasi naik dari 0,20 ke 0,96, median latensi turun dari 12,7 ke 5,7 detik. Di baliknya ada pipeline Python di server saya: model mengambil kutipan persis dulu, lalu kode, bukan model, mencocokkan setiap kutipan dan angka dengan sumbernya.",
+      tags: ["Next.js", "Python", "pgvector", "RAG eval"],
       year: "2026",
       image: mangragShot,
-      imageAlt: "Halaman depan MangRAG dengan hero ilustrasi dan demo chatbot menjawab dari toko contoh",
+      imageAlt: "Halaman depan MangRAG dengan judul serif dan demo chatbot langsung dari toko contoh",
       live: "https://mangrag.vercel.app",
     },
     {
