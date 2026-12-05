@@ -195,7 +195,7 @@ export const en = {
       title: "MangRAG",
       kind: "RAG SaaS",
       summary:
-        "An answer bot for a business's own site that replies only from its own documents. On my 36-question test set: 26/26 answerable questions correct, citation precision up from 0.20 to 0.96, median latency down from 12.7 s to 5.7 s. Behind it is a Python pipeline on my own server: the model pulls exact quotes first, then code, not the model, checks every quote and number against the source.",
+        "An answer bot for a business's own site that replies only from its own documents. On my 35-question test set: 26/26 answerable questions correct, citation precision up from 0.20 to 0.96, median latency down from 12.7 s to 5.7 s. Behind it is a Python pipeline on my own server: the model pulls exact quotes first, then code, not the model, checks every quote and number against the source.",
       tags: ["Next.js", "Python", "pgvector", "RAG eval"],
       year: "2026",
       image: mangragShot,
@@ -405,7 +405,7 @@ export const id: typeof en = {
       title: "MangRAG",
       kind: "RAG SaaS",
       summary:
-        "Bot penjawab untuk website bisnis yang hanya menjawab dari dokumennya sendiri. Di 36 pertanyaan uji buatan saya: 26/26 terjawab benar, presisi sitasi naik dari 0,20 ke 0,96, median latensi turun dari 12,7 ke 5,7 detik. Di baliknya ada pipeline Python di server saya: model mengambil kutipan persis dulu, lalu kode, bukan model, mencocokkan setiap kutipan dan angka dengan sumbernya.",
+        "Bot penjawab untuk website bisnis yang hanya menjawab dari dokumennya sendiri. Di 35 pertanyaan uji buatan saya: 26/26 terjawab benar, presisi sitasi naik dari 0,20 ke 0,96, median latensi turun dari 12,7 ke 5,7 detik. Di baliknya ada pipeline Python di server saya: model mengambil kutipan persis dulu, lalu kode, bukan model, mencocokkan setiap kutipan dan angka dengan sumbernya.",
       tags: ["Next.js", "Python", "pgvector", "RAG eval"],
       year: "2026",
       image: mangragShot,
